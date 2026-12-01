@@ -44,8 +44,13 @@ python tools/new_code.py --name 홍길동
 - 문서를 바꾸면 색인을 다시 만들고 커밋한다(Render 빌드에서 임베딩을 부르지 않으려고):
 
 ```bash
-python rag/build_index.py   # UPSTREAM_BASE_URL, UPSTREAM_API_KEY, EMBED_MODEL 필요 → rag/index.npz, rag/chunks.json
+python rag/build_index.py           # UPSTREAM_BASE_URL, UPSTREAM_API_KEY, EMBED_MODEL 필요 → rag/index.npz, rag/chunks.json
+python rag/build_index.py --check   # 임베딩 없이 색인이 최신인지 확인. 아니면 바뀐 문서를 출력하고 종료 코드 1
 ```
+
+- 다시 만들 때는 바뀐 문서와 새 문서만 임베딩하고, 그대로인 문서는 기존 벡터를 재사용하고, 삭제된 문서의 조각은 뺀다(문서 내용 sha256으로 비교). 끝나면 `추가 n / 변경 n / 삭제 n / 재사용 n`을 출력한다.
+- 조각마다 원본 문서(`doc`), 문서 해시(`doc_hash`), 색인 시각(`indexed_at`)을 `chunks.json`에 남긴다. 해시가 없는 예전 색인도 그대로 읽히고, 다음 실행에서 전부 "변경"으로 다시 색인된다.
+- 임베딩 모델(`EMBED_MODEL`)을 바꿨다면 `rag/index.npz`를 지우고 다시 만든다(해시가 같으면 옛 벡터를 재사용하므로).
 
 ## 평가 (배포 기준)
 
